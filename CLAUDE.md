@@ -185,7 +185,10 @@ MAX_LOGIN_ATTEMPTS` (`lib/loginPolicy.js` `isLockedOut`); a password reset
   row menu, `RecentActionButtons`; it skips disabled items). The sidebar and drawer
   nav lists are their only scrolling regions (header/footer pinned, edge
   fade from `hooks/useScrollFade.js`) and compact under the `short:`
-  variant (viewport height ≤ 640px).
+  variant (viewport height ≤ 640px). The sidebar's nav measures its
+  scrollbar and takes that width out of its right padding
+  (`useScrollbarRoom` in `LeftSidebar.jsx`), so a scrolling list doesn't
+  narrow its rows or push the collapsed rail's active pill off its icon.
   In the desktop topbar (`TopSidebar.jsx`) labels never wrap: Home/New
   Purchase are pinned and role items that don't fit (measured against an
   invisible copy, re-fitted by a ResizeObserver) move into a "More" menu.

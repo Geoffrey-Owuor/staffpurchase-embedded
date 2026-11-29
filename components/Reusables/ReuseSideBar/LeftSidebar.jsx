@@ -1,4 +1,4 @@
-import { useEffect, useId, useState } from "react";
+import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import {
   HomeIcon,
@@ -226,6 +226,36 @@ function NavFlyout({ group, active, activeTab, onNavigate }) {
   );
 }
 
+// The nav's rows keep the same 8px inset from the right edge as the pinned
+// rows below (px-2), so the scrollbar, when the list scrolls on a short
+// window, takes its width out of that padding instead of out of the rows.
+// Otherwise it narrows every row, and on the collapsed rail pushes the
+// active pill off-centre from its icon (the icon is only centred because
+// the row's padding equals half the spare width). The bar's width depends on
+// the browser and OS (ours, Firefox's thin one, or none where scrollbars
+// float over the content), so it's measured. Chromium doesn't report a
+// scrollbar appearing on the scroller itself, but the list inside it
+// resizes, so both are watched.
+const NAV_INSET_PX = 8;
+
+function useScrollbarRoom() {
+  const navRef = useRef(null);
+  const [gutter, setGutter] = useState(0);
+
+  useLayoutEffect(() => {
+    const nav = navRef.current;
+    if (!nav) return;
+    const measure = () => setGutter(nav.offsetWidth - nav.clientWidth);
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(nav);
+    if (nav.firstElementChild) observer.observe(nav.firstElementChild);
+    return () => observer.disconnect();
+  }, []);
+
+  return [navRef, { paddingRight: Math.max(NAV_INSET_PX - gutter, 0) }];
+}
+
 const LeftSidebar = ({
   router,
   handleHomeClick,
@@ -238,6 +268,12 @@ const LeftSidebar = ({
   const setSidebarOpen = useSidebarStore((state) => state.setSidebarOpen);
   const setShowTopbar = useSidebarStore((state) => state.setShowTopbar);
   const [navRef, navFadeStyle] = useScrollFade();
+  const [scrollbarRef, navSpacing] = useScrollbarRoom();
+  // Both hooks need the nav element
+  const setNavRef = (el) => {
+    navRef.current = el;
+    scrollbarRef.current = el;
+  };
   const supportEmail = useSupportEmail();
   return (
     <div
@@ -282,9 +318,9 @@ const LeftSidebar = ({
             the user menu stay visible however many role items there are;
             its edges fade while there's more to scroll */}
         <nav
-          ref={navRef}
-          style={navFadeStyle}
-          className={`small-scrollbar ${sidebarOpen ? "mt-1" : "mt-20"} min-h-0 flex-1 overflow-x-hidden overflow-y-auto overscroll-contain px-2 transition-all duration-200`}
+          ref={setNavRef}
+          style={{ ...navFadeStyle, ...navSpacing }}
+          className={`small-scrollbar ${sidebarOpen ? "mt-1" : "mt-20"} min-h-0 flex-1 overflow-x-hidden overflow-y-auto overscroll-contain pl-2 transition-all duration-200`}
         >
           <ul className="space-y-1">
             <li>
