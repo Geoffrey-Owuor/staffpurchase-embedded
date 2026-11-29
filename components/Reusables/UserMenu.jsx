@@ -20,6 +20,9 @@ export default function UserMenu({ hideMobileMenu, menuOpen }) {
       ? "w-40"
       : "w-0";
 
+  // The collapsed desktop rail shows the avatar alone, centred
+  const railCollapsed = !menuOpen && !showTopbar && !sidebarOpen;
+
   const dynamicOpen = menuOpen
     ? 20
     : (sidebarOpen || !sidebarOpen) && !showTopbar
@@ -82,7 +85,11 @@ export default function UserMenu({ hideMobileMenu, menuOpen }) {
         {/* Toggle button */}
         <div
           onClick={() => setIsOpen((prev) => !prev)}
-          className="flex cursor-default items-center justify-between gap-2 rounded-xl p-2 text-sm text-gray-700 transition-colors hover:bg-gray-100 hover:text-gray-900 dark:text-gray-400 dark:hover:bg-gray-800/50 dark:hover:text-white"
+          className={`flex cursor-default items-center rounded-xl p-2 text-sm ${
+            railCollapsed
+              ? "mx-auto w-10 justify-center gap-0"
+              : "justify-between gap-2"
+          } text-gray-700 transition-colors hover:bg-gray-100 hover:text-gray-900 dark:text-gray-400 dark:hover:bg-gray-800/50 dark:hover:text-white`}
         >
           <div className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-gray-900 text-sm text-white dark:bg-gray-100 dark:text-gray-950">
             <span className="mb-0 sm:mb-0.5 2xl:mb-0">
@@ -90,14 +97,16 @@ export default function UserMenu({ hideMobileMenu, menuOpen }) {
             </span>
           </div>
           <div
-            className={`flex flex-col whitespace-nowrap transition-all duration-200 ${dynamicWidth}`}
+            className={`flex flex-col overflow-hidden whitespace-nowrap transition-all duration-200 ${dynamicWidth}`}
           >
-            <span className="max-w-[100px] truncate text-sm font-semibold">
+            <span className="truncate text-sm font-semibold">
               {user.name.toLowerCase()}
             </span>
-            <span className="max-w-[100px] truncate text-xs">{user.email}</span>
+            <span className="truncate text-xs">{user.email}</span>
           </div>
-          <ChevronsUpDown className="h-5 w-5" />
+          <ChevronsUpDown
+            className={`h-5 w-5 shrink-0 ${railCollapsed ? "hidden" : ""}`}
+          />
         </div>
         {/* Dropdown */}
         <AnimatePresence>

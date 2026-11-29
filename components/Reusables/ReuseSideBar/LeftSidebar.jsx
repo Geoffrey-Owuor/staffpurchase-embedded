@@ -1,4 +1,4 @@
-import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useId, useState } from "react";
 import { createPortal } from "react-dom";
 import {
   HomeIcon,
@@ -19,15 +19,20 @@ import { navItemContains } from "@/utils/HandleActionClicks/useDashboardRoutes";
 import { useNavGroupOpen, useNavMenu } from "./useNavMenu";
 import { useSupportEmail } from "@/context/SupportEmailContext";
 
-const rowClass = (active) =>
-  `flex w-full cursor-default items-center gap-2 rounded-xl px-3 py-2 text-left text-sm font-semibold transition-colors ${
+// Collapsed, a row is a 44px pill centred in the rail, its 14px side
+// padding centring the 16px icon; the size animates with the sidebar.
+const rowPadding = (open) =>
+  open ? "w-full gap-2 px-3" : "mx-auto w-11 gap-0 px-3.5";
+
+const rowClass = (active, open = true) =>
+  `flex cursor-default items-center rounded-xl py-2 text-left text-sm font-semibold transition-all duration-200 ${rowPadding(open)} ${
     active
       ? "bg-gray-200 text-black dark:bg-gray-800 dark:text-white"
       : "text-gray-600 hover:bg-gray-100 hover:text-gray-900 dark:text-gray-400 dark:hover:bg-gray-800/50 dark:hover:text-gray-100"
   }`;
 
-const utilityClass =
-  "flex w-full cursor-pointer items-center gap-2 rounded-xl px-3 py-2 text-left text-sm transition-colors";
+const utilityClass = (open) =>
+  `flex cursor-pointer items-center rounded-xl py-2 text-left text-sm transition-all duration-200 ${rowPadding(open)}`;
 
 // Label that slides shut with the sidebar. The text stays in the DOM, so it
 // remains the row's accessible name; `title` gives the icon-only rail a
@@ -36,7 +41,7 @@ function RowLabel({ sidebarOpen, children }) {
   return (
     <span
       className={`overflow-hidden whitespace-nowrap transition-all duration-200 ${
-        sidebarOpen ? "w-40" : "w-0"
+        sidebarOpen ? "w-46" : "w-0"
       }`}
     >
       {children}
@@ -51,7 +56,7 @@ function NavRow({ Icon, label, active, onClick, sidebarOpen, nested }) {
       onClick={onClick}
       aria-current={active ? "page" : undefined}
       title={sidebarOpen ? undefined : label}
-      className={rowClass(active)}
+      className={rowClass(active, sidebarOpen)}
     >
       <Icon className="h-4 w-4 shrink-0" />
       {nested ? (
@@ -142,10 +147,12 @@ function NavFlyout({ group, active, activeTab, onNavigate }) {
   const toggle = () => {
     if (!open) {
       const rect = buttonRef.current.getBoundingClientRect();
+      // Beside the rail (the pill is narrower than it), not over it
+      const left = buttonRef.current.closest("nav").getBoundingClientRect().right;
       setPosition(
         rect.top < window.innerHeight / 2
-          ? { left: rect.right + 8, top: rect.top }
-          : { left: rect.right + 8, bottom: window.innerHeight - rect.bottom },
+          ? { left, top: rect.top }
+          : { left, bottom: window.innerHeight - rect.bottom },
       );
     }
     setOpen(!open);
@@ -176,7 +183,7 @@ function NavFlyout({ group, active, activeTab, onNavigate }) {
         aria-expanded={open}
         aria-controls={open ? menuId : undefined}
         onClick={toggle}
-        className={rowClass(active || open)}
+        className={rowClass(active || open, false)}
       >
         <group.Icon className="h-4 w-4 shrink-0" />
         <RowLabel sidebarOpen={false}>{group.label}</RowLabel>
@@ -226,36 +233,6 @@ function NavFlyout({ group, active, activeTab, onNavigate }) {
   );
 }
 
-// The nav's rows keep the same 8px inset from the right edge as the pinned
-// rows below (px-2), so the scrollbar, when the list scrolls on a short
-// window, takes its width out of that padding instead of out of the rows.
-// Otherwise it narrows every row, and on the collapsed rail pushes the
-// active pill off-centre from its icon (the icon is only centred because
-// the row's padding equals half the spare width). The bar's width depends on
-// the browser and OS (ours, Firefox's thin one, or none where scrollbars
-// float over the content), so it's measured. Chromium doesn't report a
-// scrollbar appearing on the scroller itself, but the list inside it
-// resizes, so both are watched.
-const NAV_INSET_PX = 8;
-
-function useScrollbarRoom() {
-  const navRef = useRef(null);
-  const [gutter, setGutter] = useState(0);
-
-  useLayoutEffect(() => {
-    const nav = navRef.current;
-    if (!nav) return;
-    const measure = () => setGutter(nav.offsetWidth - nav.clientWidth);
-    measure();
-    const observer = new ResizeObserver(measure);
-    observer.observe(nav);
-    if (nav.firstElementChild) observer.observe(nav.firstElementChild);
-    return () => observer.disconnect();
-  }, []);
-
-  return [navRef, { paddingRight: Math.max(NAV_INSET_PX - gutter, 0) }];
-}
-
 const LeftSidebar = ({
   router,
   handleHomeClick,
@@ -268,28 +245,28 @@ const LeftSidebar = ({
   const setSidebarOpen = useSidebarStore((state) => state.setSidebarOpen);
   const setShowTopbar = useSidebarStore((state) => state.setShowTopbar);
   const [navRef, navFadeStyle] = useScrollFade();
-  const [scrollbarRef, navSpacing] = useScrollbarRoom();
-  // Both hooks need the nav element
-  const setNavRef = (el) => {
-    navRef.current = el;
-    scrollbarRef.current = el;
-  };
   const supportEmail = useSupportEmail();
   return (
     <div
       className={`custom:flex fixed top-0 bottom-0 left-0 z-50 hidden flex-col transition-all duration-200 ${
-        sidebarOpen ? "w-58" : "w-14"
+        sidebarOpen ? "w-64" : "w-19"
       }`}
     >
       <div className="relative flex min-h-0 grow flex-col">
-        <div className="relative mt-2 flex shrink-0 px-4.5 pb-[11.5px]">
+        {/* Collapsed, the logo and the two buttons below it are centred in
+            the 76px rail */}
+        <div
+          className={`relative mt-2 flex shrink-0 pb-[11.5px] transition-all duration-200 ${
+            sidebarOpen ? "px-4.5" : "px-7"
+          }`}
+        >
           {/* Hotpoint Logo */}
           <HotpointLogo isOpen={sidebarOpen} />
 
           <button
             type="button"
             onClick={() => router.back()}
-            className={`absolute ${sidebarOpen ? "top-[1.5px] left-39" : "top-11 left-[13px]"} rounded-full bg-gray-100 p-1.5 text-gray-900 transition-all duration-200 hover:bg-gray-200 dark:bg-gray-800/50 dark:text-white dark:hover:bg-gray-800`}
+            className={`absolute ${sidebarOpen ? "top-[1.5px] left-45" : "top-11 left-[23px]"} rounded-full bg-gray-100 p-1.5 text-gray-900 transition-all duration-200 hover:bg-gray-200 dark:bg-gray-800/50 dark:text-white dark:hover:bg-gray-800`}
             title="Go back"
             aria-label="Go back"
           >
@@ -300,7 +277,7 @@ const LeftSidebar = ({
 
           <button
             type="button"
-            className={`absolute ${sidebarOpen ? "top-[1.5px] left-48" : "top-20 left-[13px]"} rounded-lg bg-gray-100 p-1.5 text-gray-900 transition-all duration-200 hover:bg-gray-200 dark:bg-gray-800/50 dark:text-white dark:hover:bg-gray-800`}
+            className={`absolute ${sidebarOpen ? "top-[1.5px] left-54" : "top-20 left-[23px]"} rounded-lg bg-gray-100 p-1.5 text-gray-900 transition-all duration-200 hover:bg-gray-200 dark:bg-gray-800/50 dark:text-white dark:hover:bg-gray-800`}
             onClick={() => setSidebarOpen(!sidebarOpen)}
             title={sidebarOpen ? "Collapse sidebar" : "Expand sidebar"}
             aria-label={sidebarOpen ? "Collapse sidebar" : "Expand sidebar"}
@@ -318,9 +295,9 @@ const LeftSidebar = ({
             the user menu stay visible however many role items there are;
             its edges fade while there's more to scroll */}
         <nav
-          ref={setNavRef}
-          style={{ ...navFadeStyle, ...navSpacing }}
-          className={`small-scrollbar ${sidebarOpen ? "mt-1" : "mt-20"} min-h-0 flex-1 overflow-x-hidden overflow-y-auto overscroll-contain pl-2 transition-all duration-200`}
+          ref={navRef}
+          style={navFadeStyle}
+          className={`small-scrollbar ${sidebarOpen ? "mt-1" : "mt-20"} min-h-0 flex-1 overflow-x-hidden overflow-y-auto overscroll-contain px-2 transition-all duration-200`}
         >
           <ul className="space-y-1">
             <li>
@@ -373,7 +350,7 @@ const LeftSidebar = ({
             type="button"
             onClick={() => setShowTopbar(true)}
             title={sidebarOpen ? undefined : "Topbar View"}
-            className={`${utilityClass} text-gray-600 hover:bg-gray-100 hover:text-gray-900 dark:text-gray-400 dark:hover:bg-gray-800/50 dark:hover:text-gray-100`}
+            className={`${utilityClass(sidebarOpen)} text-gray-600 hover:bg-gray-100 hover:text-gray-900 dark:text-gray-400 dark:hover:bg-gray-800/50 dark:hover:text-gray-100`}
           >
             <LayoutPanelTop className="h-4 w-4 shrink-0" />
             <RowLabel sidebarOpen={sidebarOpen}>Topbar View</RowLabel>
@@ -381,7 +358,7 @@ const LeftSidebar = ({
           <a
             href="https://hotpoint.co.ke"
             title={sidebarOpen ? undefined : "Hotpoint Website"}
-            className={`${utilityClass} text-gray-600 hover:bg-gray-100 hover:text-gray-900 dark:text-gray-400 dark:hover:bg-gray-800/50 dark:hover:text-gray-100`}
+            className={`${utilityClass(sidebarOpen)} text-gray-600 hover:bg-gray-100 hover:text-gray-900 dark:text-gray-400 dark:hover:bg-gray-800/50 dark:hover:text-gray-100`}
             target="_blank"
             rel="noopener noreferrer"
           >
@@ -392,7 +369,7 @@ const LeftSidebar = ({
             <a
               href={`mailto:${supportEmail}`}
               title={sidebarOpen ? undefined : "Help & Support"}
-              className={`${utilityClass} text-blue-600 hover:bg-blue-50 dark:text-blue-400 dark:hover:bg-gray-800`}
+              className={`${utilityClass(sidebarOpen)} text-blue-600 hover:bg-blue-50 dark:text-blue-400 dark:hover:bg-gray-800`}
             >
               <MessageCircleQuestion className="h-4 w-4 shrink-0" />
               <RowLabel sidebarOpen={sidebarOpen}>Help & Support</RowLabel>
