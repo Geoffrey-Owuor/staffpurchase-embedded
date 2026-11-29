@@ -185,7 +185,10 @@ MAX_LOGIN_ATTEMPTS` (`lib/loginPolicy.js` `isLockedOut`); a password reset
   row menu, `RecentActionButtons`; it skips disabled items). The sidebar and drawer
   nav lists are their only scrolling regions (header/footer pinned, edge
   fade from `hooks/useScrollFade.js`) and compact under the `short:`
-  variant (viewport height ≤ 640px).
+  variant (viewport height ≤ 640px). The sidebar's nav measures its
+  scrollbar and takes that width out of its right padding
+  (`useScrollbarRoom` in `LeftSidebar.jsx`), so a scrolling list doesn't
+  narrow its rows or push the collapsed rail's active pill off its icon.
   In the desktop topbar (`TopSidebar.jsx`) labels never wrap: Home/New
   Purchase are pinned and role items that don't fit (measured against an
   invisible copy, re-fitted by a ResizeObserver) move into a "More" menu.
@@ -198,7 +201,11 @@ MAX_LOGIN_ATTEMPTS` (`lib/loginPolicy.js` `isLockedOut`); a password reset
   `useSidebarStore((s) => s.showTopbar)` directly (it's `null` until the
   user toggles in this tab). `setShowTopbar(boolean)` writes the cookie.
   Don't switch to zustand `persist` for this - it only knows the value
-  after hydration.
+  after hydration. The sidebar's expanded/collapsed state works the same
+  way: a `sidebar_open` cookie (`"0"` = collapsed, default expanded) passed
+  via `InitialSidebarOpenContext`; read it with `useSidebarOpen()`, never
+  `useSidebarStore((s) => s.sidebarOpen)`, and `setSidebarOpen(boolean)`
+  writes the cookie.
 - `middleware.js` only checks session presence for `/dashboard/:path*` (a
   single prefix now). Role-specific gating (e.g. payment-tracking) lives in
   the relevant `layout.js`, not middleware.

@@ -7,12 +7,12 @@ import SettingsPage from "../Settings/SettingsPage";
 import { useUser } from "@/context/UserContext";
 import ThemeToggle from "./ThemeProviders/ThemeToggle";
 import { LoggingOutOverlay } from "./LoadingBar";
-import { useShowTopbar, useSidebarStore } from "@/store/useSidebarStore";
+import { useShowTopbar, useSidebarOpen } from "@/store/useSidebarStore";
 import { basePath } from "@/utils/basePath";
 
 export default function UserMenu({ hideMobileMenu, menuOpen }) {
   const showTopbar = useShowTopbar();
-  const sidebarOpen = useSidebarStore((state) => state.sidebarOpen);
+  const sidebarOpen = useSidebarOpen();
 
   const dynamicWidth = menuOpen
     ? "w-40"

@@ -5,30 +5,34 @@ import MobileHeader from "../Mobile/MobileHeader";
 import UserContext from "@/context/UserContext";
 import { useAuthSync } from "@/hooks/useAuthSync";
 import {
+  InitialSidebarOpenContext,
   InitialTopbarContext,
-  useSidebarStore,
   useShowTopbar,
+  useSidebarOpen,
 } from "@/store/useSidebarStore";
 import ChangeLogAlert from "@/components/ChangeLog/ChangeLogAlert";
 import SystemBanners from "@/components/Banners/SystemBanners";
 import { useEffect } from "react";
 
-// The provider has to sit above every useShowTopbar() caller, including
-// this shell's own margin logic (ShellFrame).
+// The providers have to sit above every useShowTopbar()/useSidebarOpen()
+// caller, including this shell's own margin logic (ShellFrame).
 export default function ReusableLayoutShell({
   user,
   initialShowTopbar = false,
+  initialSidebarOpen = true,
   children,
 }) {
   return (
     <InitialTopbarContext.Provider value={initialShowTopbar}>
-      <ShellFrame user={user}>{children}</ShellFrame>
+      <InitialSidebarOpenContext.Provider value={initialSidebarOpen}>
+        <ShellFrame user={user}>{children}</ShellFrame>
+      </InitialSidebarOpenContext.Provider>
     </InitialTopbarContext.Provider>
   );
 }
 
 function ShellFrame({ user, children }) {
-  const sidebarOpen = useSidebarStore((state) => state.sidebarOpen);
+  const sidebarOpen = useSidebarOpen();
   const showTopbar = useShowTopbar();
 
   useEffect(() => {
