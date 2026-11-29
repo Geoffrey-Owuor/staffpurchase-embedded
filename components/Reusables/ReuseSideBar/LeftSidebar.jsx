@@ -278,10 +278,17 @@ const LeftSidebar = ({
   return (
     <div
       className={`custom:flex fixed top-0 bottom-0 left-0 z-50 hidden flex-col transition-all duration-200 ${
-        sidebarOpen ? "w-64" : "w-14"
+        sidebarOpen ? "w-64" : "w-19"
       }`}
     >
-      <div className="relative flex min-h-0 grow flex-col">
+      {/* Collapsed, the rail is wider than its 56px column of icons; the
+          padding centres that column so the fixed offsets below still line
+          up */}
+      <div
+        className={`relative flex min-h-0 grow flex-col transition-all duration-200 ${
+          sidebarOpen ? "px-0" : "px-2.5"
+        }`}
+      >
         <div className="relative mt-2 flex shrink-0 px-4.5 pb-[11.5px]">
           {/* Hotpoint Logo */}
           <HotpointLogo isOpen={sidebarOpen} />

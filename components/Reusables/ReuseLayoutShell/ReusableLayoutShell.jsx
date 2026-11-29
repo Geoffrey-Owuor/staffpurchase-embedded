@@ -48,7 +48,7 @@ function ShellFrame({ user, children }) {
     ? "custom:left-2"
     : sidebarOpen
       ? "custom:left-64 custom:top-2"
-      : "custom:left-14 custom:top-2";
+      : "custom:left-19 custom:top-2";
 
   return (
     <UserContext.Provider value={user}>
