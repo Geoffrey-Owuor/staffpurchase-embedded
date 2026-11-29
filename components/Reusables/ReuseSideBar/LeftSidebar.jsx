@@ -19,19 +19,20 @@ import { navItemContains } from "@/utils/HandleActionClicks/useDashboardRoutes";
 import { useNavGroupOpen, useNavMenu } from "./useNavMenu";
 import { useSupportEmail } from "@/context/SupportEmailContext";
 
-// Collapsed, a row fills the rail's width (60px) and its 22px side padding
-// centres the 16px icon; the padding animates with the sidebar.
-const rowPadding = (open) => (open ? "px-3" : "px-[22px]");
+// Collapsed, a row is a 44px pill centred in the rail, its 14px side
+// padding centring the 16px icon; the size animates with the sidebar.
+const rowPadding = (open) =>
+  open ? "w-full gap-2 px-3" : "mx-auto w-11 gap-0 px-3.5";
 
 const rowClass = (active, open = true) =>
-  `flex w-full cursor-default items-center gap-2 rounded-xl py-2 text-left text-sm font-semibold transition-all duration-200 ${rowPadding(open)} ${
+  `flex cursor-default items-center rounded-xl py-2 text-left text-sm font-semibold transition-all duration-200 ${rowPadding(open)} ${
     active
       ? "bg-gray-200 text-black dark:bg-gray-800 dark:text-white"
       : "text-gray-600 hover:bg-gray-100 hover:text-gray-900 dark:text-gray-400 dark:hover:bg-gray-800/50 dark:hover:text-gray-100"
   }`;
 
 const utilityClass = (open) =>
-  `flex w-full cursor-pointer items-center gap-2 rounded-xl py-2 text-left text-sm transition-all duration-200 ${rowPadding(open)}`;
+  `flex cursor-pointer items-center rounded-xl py-2 text-left text-sm transition-all duration-200 ${rowPadding(open)}`;
 
 // Label that slides shut with the sidebar. The text stays in the DOM, so it
 // remains the row's accessible name; `title` gives the icon-only rail a
