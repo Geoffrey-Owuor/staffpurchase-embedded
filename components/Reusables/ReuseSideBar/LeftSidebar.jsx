@@ -36,7 +36,7 @@ function RowLabel({ sidebarOpen, children }) {
   return (
     <span
       className={`overflow-hidden whitespace-nowrap transition-all duration-200 ${
-        sidebarOpen ? "w-40" : "w-0"
+        sidebarOpen ? "w-46" : "w-0"
       }`}
     >
       {children}
@@ -278,7 +278,7 @@ const LeftSidebar = ({
   return (
     <div
       className={`custom:flex fixed top-0 bottom-0 left-0 z-50 hidden flex-col transition-all duration-200 ${
-        sidebarOpen ? "w-58" : "w-14"
+        sidebarOpen ? "w-64" : "w-14"
       }`}
     >
       <div className="relative flex min-h-0 grow flex-col">
@@ -289,7 +289,7 @@ const LeftSidebar = ({
           <button
             type="button"
             onClick={() => router.back()}
-            className={`absolute ${sidebarOpen ? "top-[1.5px] left-39" : "top-11 left-[13px]"} rounded-full bg-gray-100 p-1.5 text-gray-900 transition-all duration-200 hover:bg-gray-200 dark:bg-gray-800/50 dark:text-white dark:hover:bg-gray-800`}
+            className={`absolute ${sidebarOpen ? "top-[1.5px] left-45" : "top-11 left-[13px]"} rounded-full bg-gray-100 p-1.5 text-gray-900 transition-all duration-200 hover:bg-gray-200 dark:bg-gray-800/50 dark:text-white dark:hover:bg-gray-800`}
             title="Go back"
             aria-label="Go back"
           >
@@ -300,7 +300,7 @@ const LeftSidebar = ({
 
           <button
             type="button"
-            className={`absolute ${sidebarOpen ? "top-[1.5px] left-48" : "top-20 left-[13px]"} rounded-lg bg-gray-100 p-1.5 text-gray-900 transition-all duration-200 hover:bg-gray-200 dark:bg-gray-800/50 dark:text-white dark:hover:bg-gray-800`}
+            className={`absolute ${sidebarOpen ? "top-[1.5px] left-54" : "top-20 left-[13px]"} rounded-lg bg-gray-100 p-1.5 text-gray-900 transition-all duration-200 hover:bg-gray-200 dark:bg-gray-800/50 dark:text-white dark:hover:bg-gray-800`}
             onClick={() => setSidebarOpen(!sidebarOpen)}
             title={sidebarOpen ? "Collapse sidebar" : "Expand sidebar"}
             aria-label={sidebarOpen ? "Collapse sidebar" : "Expand sidebar"}

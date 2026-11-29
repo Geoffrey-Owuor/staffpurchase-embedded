@@ -47,7 +47,7 @@ function ShellFrame({ user, children }) {
   const mainMarginClass = showTopbar
     ? "custom:left-2"
     : sidebarOpen
-      ? "custom:left-58 custom:top-2"
+      ? "custom:left-64 custom:top-2"
       : "custom:left-14 custom:top-2";
 
   return (
