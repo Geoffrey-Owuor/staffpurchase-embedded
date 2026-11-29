@@ -19,15 +19,19 @@ import { navItemContains } from "@/utils/HandleActionClicks/useDashboardRoutes";
 import { useNavGroupOpen, useNavMenu } from "./useNavMenu";
 import { useSupportEmail } from "@/context/SupportEmailContext";
 
-const rowClass = (active) =>
-  `flex w-full cursor-default items-center gap-2 rounded-xl px-3 py-2 text-left text-sm font-semibold transition-colors ${
+// Collapsed, a row fills the rail's width (60px) and its 22px side padding
+// centres the 16px icon; the padding animates with the sidebar.
+const rowPadding = (open) => (open ? "px-3" : "px-[22px]");
+
+const rowClass = (active, open = true) =>
+  `flex w-full cursor-default items-center gap-2 rounded-xl py-2 text-left text-sm font-semibold transition-all duration-200 ${rowPadding(open)} ${
     active
       ? "bg-gray-200 text-black dark:bg-gray-800 dark:text-white"
       : "text-gray-600 hover:bg-gray-100 hover:text-gray-900 dark:text-gray-400 dark:hover:bg-gray-800/50 dark:hover:text-gray-100"
   }`;
 
-const utilityClass =
-  "flex w-full cursor-pointer items-center gap-2 rounded-xl px-3 py-2 text-left text-sm transition-colors";
+const utilityClass = (open) =>
+  `flex w-full cursor-pointer items-center gap-2 rounded-xl py-2 text-left text-sm transition-all duration-200 ${rowPadding(open)}`;
 
 // Label that slides shut with the sidebar. The text stays in the DOM, so it
 // remains the row's accessible name; `title` gives the icon-only rail a
@@ -51,7 +55,7 @@ function NavRow({ Icon, label, active, onClick, sidebarOpen, nested }) {
       onClick={onClick}
       aria-current={active ? "page" : undefined}
       title={sidebarOpen ? undefined : label}
-      className={rowClass(active)}
+      className={rowClass(active, sidebarOpen)}
     >
       <Icon className="h-4 w-4 shrink-0" />
       {nested ? (
@@ -176,7 +180,7 @@ function NavFlyout({ group, active, activeTab, onNavigate }) {
         aria-expanded={open}
         aria-controls={open ? menuId : undefined}
         onClick={toggle}
-        className={rowClass(active || open)}
+        className={rowClass(active || open, false)}
       >
         <group.Icon className="h-4 w-4 shrink-0" />
         <RowLabel sidebarOpen={false}>{group.label}</RowLabel>
@@ -281,22 +285,21 @@ const LeftSidebar = ({
         sidebarOpen ? "w-64" : "w-19"
       }`}
     >
-      {/* Collapsed, the rail is wider than its 56px column of icons; the
-          padding centres that column so the fixed offsets below still line
-          up */}
-      <div
-        className={`relative flex min-h-0 grow flex-col transition-all duration-200 ${
-          sidebarOpen ? "px-0" : "px-2.5"
-        }`}
-      >
-        <div className="relative mt-2 flex shrink-0 px-4.5 pb-[11.5px]">
+      <div className="relative flex min-h-0 grow flex-col">
+        {/* Collapsed, the logo and the two buttons below it are centred in
+            the 76px rail */}
+        <div
+          className={`relative mt-2 flex shrink-0 pb-[11.5px] transition-all duration-200 ${
+            sidebarOpen ? "px-4.5" : "px-7"
+          }`}
+        >
           {/* Hotpoint Logo */}
           <HotpointLogo isOpen={sidebarOpen} />
 
           <button
             type="button"
             onClick={() => router.back()}
-            className={`absolute ${sidebarOpen ? "top-[1.5px] left-45" : "top-11 left-[13px]"} rounded-full bg-gray-100 p-1.5 text-gray-900 transition-all duration-200 hover:bg-gray-200 dark:bg-gray-800/50 dark:text-white dark:hover:bg-gray-800`}
+            className={`absolute ${sidebarOpen ? "top-[1.5px] left-45" : "top-11 left-[23px]"} rounded-full bg-gray-100 p-1.5 text-gray-900 transition-all duration-200 hover:bg-gray-200 dark:bg-gray-800/50 dark:text-white dark:hover:bg-gray-800`}
             title="Go back"
             aria-label="Go back"
           >
@@ -307,7 +310,7 @@ const LeftSidebar = ({
 
           <button
             type="button"
-            className={`absolute ${sidebarOpen ? "top-[1.5px] left-54" : "top-20 left-[13px]"} rounded-lg bg-gray-100 p-1.5 text-gray-900 transition-all duration-200 hover:bg-gray-200 dark:bg-gray-800/50 dark:text-white dark:hover:bg-gray-800`}
+            className={`absolute ${sidebarOpen ? "top-[1.5px] left-54" : "top-20 left-[23px]"} rounded-lg bg-gray-100 p-1.5 text-gray-900 transition-all duration-200 hover:bg-gray-200 dark:bg-gray-800/50 dark:text-white dark:hover:bg-gray-800`}
             onClick={() => setSidebarOpen(!sidebarOpen)}
             title={sidebarOpen ? "Collapse sidebar" : "Expand sidebar"}
             aria-label={sidebarOpen ? "Collapse sidebar" : "Expand sidebar"}
@@ -380,7 +383,7 @@ const LeftSidebar = ({
             type="button"
             onClick={() => setShowTopbar(true)}
             title={sidebarOpen ? undefined : "Topbar View"}
-            className={`${utilityClass} text-gray-600 hover:bg-gray-100 hover:text-gray-900 dark:text-gray-400 dark:hover:bg-gray-800/50 dark:hover:text-gray-100`}
+            className={`${utilityClass(sidebarOpen)} text-gray-600 hover:bg-gray-100 hover:text-gray-900 dark:text-gray-400 dark:hover:bg-gray-800/50 dark:hover:text-gray-100`}
           >
             <LayoutPanelTop className="h-4 w-4 shrink-0" />
             <RowLabel sidebarOpen={sidebarOpen}>Topbar View</RowLabel>
@@ -388,7 +391,7 @@ const LeftSidebar = ({
           <a
             href="https://hotpoint.co.ke"
             title={sidebarOpen ? undefined : "Hotpoint Website"}
-            className={`${utilityClass} text-gray-600 hover:bg-gray-100 hover:text-gray-900 dark:text-gray-400 dark:hover:bg-gray-800/50 dark:hover:text-gray-100`}
+            className={`${utilityClass(sidebarOpen)} text-gray-600 hover:bg-gray-100 hover:text-gray-900 dark:text-gray-400 dark:hover:bg-gray-800/50 dark:hover:text-gray-100`}
             target="_blank"
             rel="noopener noreferrer"
           >
@@ -399,7 +402,7 @@ const LeftSidebar = ({
             <a
               href={`mailto:${supportEmail}`}
               title={sidebarOpen ? undefined : "Help & Support"}
-              className={`${utilityClass} text-blue-600 hover:bg-blue-50 dark:text-blue-400 dark:hover:bg-gray-800`}
+              className={`${utilityClass(sidebarOpen)} text-blue-600 hover:bg-blue-50 dark:text-blue-400 dark:hover:bg-gray-800`}
             >
               <MessageCircleQuestion className="h-4 w-4 shrink-0" />
               <RowLabel sidebarOpen={sidebarOpen}>Help & Support</RowLabel>
