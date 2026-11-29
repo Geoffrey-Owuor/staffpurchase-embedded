@@ -147,10 +147,12 @@ function NavFlyout({ group, active, activeTab, onNavigate }) {
   const toggle = () => {
     if (!open) {
       const rect = buttonRef.current.getBoundingClientRect();
+      // Beside the rail (the pill is narrower than it), not over it
+      const left = buttonRef.current.closest("nav").getBoundingClientRect().right;
       setPosition(
         rect.top < window.innerHeight / 2
-          ? { left: rect.right + 8, top: rect.top }
-          : { left: rect.right + 8, bottom: window.innerHeight - rect.bottom },
+          ? { left, top: rect.top }
+          : { left, bottom: window.innerHeight - rect.bottom },
       );
     }
     setOpen(!open);
