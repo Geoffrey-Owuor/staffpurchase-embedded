@@ -201,7 +201,11 @@ MAX_LOGIN_ATTEMPTS` (`lib/loginPolicy.js` `isLockedOut`); a password reset
   `useSidebarStore((s) => s.showTopbar)` directly (it's `null` until the
   user toggles in this tab). `setShowTopbar(boolean)` writes the cookie.
   Don't switch to zustand `persist` for this - it only knows the value
-  after hydration.
+  after hydration. The sidebar's expanded/collapsed state works the same
+  way: a `sidebar_open` cookie (`"0"` = collapsed, default expanded) passed
+  via `InitialSidebarOpenContext`; read it with `useSidebarOpen()`, never
+  `useSidebarStore((s) => s.sidebarOpen)`, and `setSidebarOpen(boolean)`
+  writes the cookie.
 - `middleware.js` only checks session presence for `/dashboard/:path*` (a
   single prefix now). Role-specific gating (e.g. payment-tracking) lives in
   the relevant `layout.js`, not middleware.

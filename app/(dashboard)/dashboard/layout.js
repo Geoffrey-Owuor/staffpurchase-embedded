@@ -6,7 +6,12 @@ import ReusableLayoutShell from "@/components/Reusables/ReuseLayoutShell/Reusabl
 import { isValidRole } from "@/utils/routes";
 import { isSessionCurrent } from "@/lib/sessionCheck";
 import { getUserPermissions } from "@/lib/permissions";
-import { NAV_LAYOUT_COOKIE, isTopbarLayout } from "@/utils/navLayout";
+import {
+  NAV_LAYOUT_COOKIE,
+  SIDEBAR_OPEN_COOKIE,
+  isSidebarOpen,
+  isTopbarLayout,
+} from "@/utils/navLayout";
 
 export const metadata = {
   title: "HAL - Dashboard",
@@ -29,9 +34,14 @@ export default async function layout({ children }) {
     return <UnauthorizedPage />;
   }
 
-  // Topbar/sidebar preference, so the first render already matches it
+  // Topbar/sidebar preference and the sidebar's expanded/collapsed state,
+  // so the first render already matches them
+  const cookieStore = await cookies();
   const initialShowTopbar = isTopbarLayout(
-    (await cookies()).get(NAV_LAYOUT_COOKIE)?.value,
+    cookieStore.get(NAV_LAYOUT_COOKIE)?.value,
+  );
+  const initialSidebarOpen = isSidebarOpen(
+    cookieStore.get(SIDEBAR_OPEN_COOKIE)?.value,
   );
 
   // Extra access areas (utils/permissions.js) - only decides what the nav
@@ -43,6 +53,7 @@ export default async function layout({ children }) {
     <ReusableLayoutShell
       user={{ ...user, permissions }}
       initialShowTopbar={initialShowTopbar}
+      initialSidebarOpen={initialSidebarOpen}
     >
       {children}
     </ReusableLayoutShell>

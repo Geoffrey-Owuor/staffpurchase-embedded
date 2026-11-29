@@ -13,7 +13,7 @@ import {
 } from "lucide-react";
 import HotpointLogo from "../HotpointLogo";
 import UserMenu from "../UserMenu";
-import { useSidebarStore } from "@/store/useSidebarStore";
+import { useSidebarOpen, useSidebarStore } from "@/store/useSidebarStore";
 import { useScrollFade } from "@/hooks/useScrollFade";
 import { navItemContains } from "@/utils/HandleActionClicks/useDashboardRoutes";
 import { useNavGroupOpen, useNavMenu } from "./useNavMenu";
@@ -264,7 +264,7 @@ const LeftSidebar = ({
   activeTab,
   roleNavItems,
 }) => {
-  const sidebarOpen = useSidebarStore((state) => state.sidebarOpen);
+  const sidebarOpen = useSidebarOpen();
   const setSidebarOpen = useSidebarStore((state) => state.setSidebarOpen);
   const setShowTopbar = useSidebarStore((state) => state.setShowTopbar);
   const [navRef, navFadeStyle] = useScrollFade();
