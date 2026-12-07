@@ -20,27 +20,27 @@ import { useNavGroupOpen, useNavMenu } from "./useNavMenu";
 import { useSupportEmail } from "@/context/SupportEmailContext";
 
 // Collapsed, a row is a 44px pill centred in the rail, its 14px side
-// padding centring the 16px icon; the size animates with the sidebar.
+// padding centring the 16px icon.
 const rowPadding = (open) =>
   open ? "w-full gap-2 px-3" : "mx-auto w-11 gap-0 px-3.5";
 
 const rowClass = (active, open = true) =>
-  `flex cursor-default items-center rounded-xl py-2 text-left text-sm font-semibold transition-all duration-200 ${rowPadding(open)} ${
+  `flex cursor-default items-center rounded-xl py-2 text-left text-sm font-semibold transition-colors ${rowPadding(open)} ${
     active
       ? "bg-gray-200 text-black dark:bg-gray-800 dark:text-white"
       : "text-gray-600 hover:bg-gray-100 hover:text-gray-900 dark:text-gray-400 dark:hover:bg-gray-800/50 dark:hover:text-gray-100"
   }`;
 
 const utilityClass = (open) =>
-  `flex cursor-pointer items-center rounded-xl py-2 text-left text-sm transition-all duration-200 ${rowPadding(open)}`;
+  `flex cursor-pointer items-center rounded-xl py-2 text-left text-sm transition-colors ${rowPadding(open)}`;
 
-// Label that slides shut with the sidebar. The text stays in the DOM, so it
+// Label hidden in the collapsed rail. The text stays in the DOM, so it
 // remains the row's accessible name; `title` gives the icon-only rail a
 // tooltip.
 function RowLabel({ sidebarOpen, children }) {
   return (
     <span
-      className={`overflow-hidden whitespace-nowrap transition-all duration-200 ${
+      className={`overflow-hidden whitespace-nowrap ${
         sidebarOpen ? "w-46" : "w-0"
       }`}
     >
@@ -248,7 +248,7 @@ const LeftSidebar = ({
   const supportEmail = useSupportEmail();
   return (
     <div
-      className={`custom:flex fixed top-0 bottom-0 left-0 z-50 hidden flex-col transition-all duration-200 ${
+      className={`custom:flex fixed top-0 bottom-0 left-0 z-50 hidden flex-col ${
         sidebarOpen ? "w-64" : "w-19"
       }`}
     >
@@ -256,7 +256,7 @@ const LeftSidebar = ({
         {/* Collapsed, the logo and the two buttons below it are centred in
             the 76px rail */}
         <div
-          className={`relative mt-2 flex shrink-0 pb-[11.5px] transition-all duration-200 ${
+          className={`relative mt-2 flex shrink-0 pb-[11.5px] ${
             sidebarOpen ? "px-4.5" : "px-7"
           }`}
         >
@@ -266,7 +266,7 @@ const LeftSidebar = ({
           <button
             type="button"
             onClick={() => router.back()}
-            className={`absolute ${sidebarOpen ? "top-[1.5px] left-45" : "top-11 left-[23px]"} rounded-full bg-gray-100 p-1.5 text-gray-900 transition-all duration-200 hover:bg-gray-200 dark:bg-gray-800/50 dark:text-white dark:hover:bg-gray-800`}
+            className={`absolute ${sidebarOpen ? "top-[1.5px] left-45" : "top-11 left-[23px]"} rounded-full bg-gray-100 p-1.5 text-gray-900 transition-colors hover:bg-gray-200 dark:bg-gray-800/50 dark:text-white dark:hover:bg-gray-800`}
             title="Go back"
             aria-label="Go back"
           >
@@ -277,7 +277,7 @@ const LeftSidebar = ({
 
           <button
             type="button"
-            className={`absolute ${sidebarOpen ? "top-[1.5px] left-54" : "top-20 left-[23px]"} rounded-lg bg-gray-100 p-1.5 text-gray-900 transition-all duration-200 hover:bg-gray-200 dark:bg-gray-800/50 dark:text-white dark:hover:bg-gray-800`}
+            className={`absolute ${sidebarOpen ? "top-[1.5px] left-54" : "top-20 left-[23px]"} rounded-lg bg-gray-100 p-1.5 text-gray-900 transition-colors hover:bg-gray-200 dark:bg-gray-800/50 dark:text-white dark:hover:bg-gray-800`}
             onClick={() => setSidebarOpen(!sidebarOpen)}
             title={sidebarOpen ? "Collapse sidebar" : "Expand sidebar"}
             aria-label={sidebarOpen ? "Collapse sidebar" : "Expand sidebar"}
@@ -297,7 +297,7 @@ const LeftSidebar = ({
         <nav
           ref={navRef}
           style={navFadeStyle}
-          className={`small-scrollbar ${sidebarOpen ? "mt-1" : "mt-20"} min-h-0 flex-1 overflow-x-hidden overflow-y-auto overscroll-contain px-2 transition-all duration-200`}
+          className={`small-scrollbar ${sidebarOpen ? "mt-1" : "mt-20"} min-h-0 flex-1 overflow-x-hidden overflow-y-auto overscroll-contain px-2`}
         >
           <ul className="space-y-1">
             <li>
