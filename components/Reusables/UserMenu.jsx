@@ -97,7 +97,7 @@ export default function UserMenu({ hideMobileMenu, menuOpen }) {
             </span>
           </div>
           <div
-            className={`flex flex-col overflow-hidden whitespace-nowrap transition-all duration-200 ${dynamicWidth}`}
+            className={`flex flex-col overflow-hidden whitespace-nowrap ${dynamicWidth}`}
           >
             <span className="truncate text-sm font-semibold">
               {user.name.toLowerCase()}

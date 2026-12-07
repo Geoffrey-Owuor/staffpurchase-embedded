@@ -298,7 +298,7 @@ const TopSidebar = ({
 
   return (
     <header
-      className={`custom:flex bg-base-classes fixed top-0 right-0 left-0 z-50 hidden h-16 transition-all duration-200 ${
+      className={`custom:flex bg-base-classes fixed top-0 right-0 left-0 z-50 hidden h-16 transition-shadow duration-200 ${
         isScrolled ? "shadow-xs" : ""
       }`}
     >

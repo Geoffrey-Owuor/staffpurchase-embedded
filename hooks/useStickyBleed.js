@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { flushSync } from "react-dom";
 
 // Nearest scrolling ancestor - the dashboard scrolls inside <main>, not the
 // window, so that's what a sticky element sticks to.
@@ -50,15 +51,20 @@ export function useStickyBleed() {
       const inner = getInnerEdges(scroller);
       // Rounded down: float noise alone (a 0.01px overshoot) can overflow too
       const toBleed = (gap) => Math.max(0, Math.floor(gap * 10) / 10);
-      setBleed({
-        left: toBleed(slot.left - inner.left),
-        right: toBleed(inner.right - slot.right),
-      });
+      const left = toBleed(slot.left - inner.left);
+      const right = toBleed(inner.right - slot.right);
+      setBleed((prev) =>
+        prev.left === left && prev.right === right ? prev : { left, right },
+      );
     };
     measure();
     // The slot resizes with the column, the scroller with the sidebar
-    // toggle and scrollbar appearing/disappearing.
-    const resizeObserver = new ResizeObserver(measure);
+    // toggle and scrollbar appearing/disappearing. Flushed synchronously:
+    // ResizeObserver runs after layout but before paint, and a normal state
+    // update would land a frame later - so on a sidebar toggle a stuck bar
+    // painted one frame at its old, wider bleed and flashed a horizontal
+    // scrollbar on <main>.
+    const resizeObserver = new ResizeObserver(() => flushSync(measure));
     resizeObserver.observe(sentinel);
     resizeObserver.observe(scroller);
 
