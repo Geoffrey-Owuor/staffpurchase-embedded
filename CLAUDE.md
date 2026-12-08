@@ -268,11 +268,15 @@ former ~700-800-line near-duplicate components:
   field always reads/writes `fromDate`+`toDate` together as one unit (one
   staged editor, one pill, one removal). The whole panel is a sticky
   (`sticky top-0`) rounded card so it stays visible while scrolling the
-  table; once stuck (`useStickyBleed`: a sentinel + IntersectionObserver,
-  plus a ResizeObserver measurement) it flattens into a toolbar whose
-  bottom border spans `<main>`'s inner edges (scrollbar excluded) at every
-  width, with padding compensated so the controls don't shift. The shell's
-  rounded corner "ears" (`.shell-ear`, z-30) sit above it.
+  table; once stuck (`useIsStuck`: a sentinel + IntersectionObserver) it
+  flattens into a toolbar whose background and bottom line span `<main>`'s
+  inner edges (scrollbar excluded) at every width. That's the
+  `.sticky-bleed` class (`styles/globals.css`): a `::before` layer's wide
+  box-shadows, trimmed to the bar's height by a clip-path. Shadows never
+  add scrollable overflow and nothing is measured, so don't go back to
+  measured negative margins - they land a frame late on a sidebar toggle
+  and flash a horizontal scrollbar. The shell's rounded corner "ears"
+  (`.shell-ear`, z-30) sit above it.
 - Three consumers compose this foundation: `ApproverPurchasesTable.jsx`
   (hr/payroll/cc/bi), `StaffPurchasesTable.jsx`, `PaymentTrackingTable.jsx`
   (cc-only, adds invoice/closure columns and a Close action instead of
@@ -326,7 +330,7 @@ former ~700-800-line near-duplicate components:
   pass `defaultTime="23:59"`.
 - **Sticky title bars**: `components/Reusables/StickyPageHeader.jsx` pins a
   page's title row (from `md` up, at least 500px tall) and shares
-  `hooks/useStickyBleed.js` with `FilterPanel`. Don't use it on a page with a
+  `hooks/useIsStuck.js` and `.sticky-bleed` with `FilterPanel`. Don't use it on a page with a
   `FilterPanel`, which already pins, and keep long descriptions below it. The
   edit pages also have Save there, via the button's `form` attribute. Keep
   pinned bars outside `<form>`s and don't put scroll padding on `<main>`: form

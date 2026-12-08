@@ -1,8 +1,7 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
 import { X } from "lucide-react";
-import { getScrollParent } from "@/hooks/useStickyBleed";
+import { useIsStuck } from "@/hooks/useIsStuck";
 
 // Literal class names so Tailwind sees them. Keyed by the padding the Modal panel
 // sets (`p-4`/`p-5`/`p-6`): the bar cancels it to reach the panel's edges. That
@@ -18,8 +17,7 @@ const BLEED = {
 // once something is underneath it. Longer descriptions and badges belong in the
 // body, below this, so the bar stays small on short screens.
 //
-// Uses CSS margins rather than useStickyBleed's measuring: a panel's padding is
-// known, and measuring would run during its opening scale animation.
+// Reaches the panel's edges with CSS margins: a panel's padding is known.
 export default function ModalHeader({
   titleId,
   title,
@@ -28,21 +26,8 @@ export default function ModalHeader({
   closeDisabled = false,
   padding = 6,
 }) {
-  const sentinelRef = useRef(null);
-  const [isStuck, setIsStuck] = useState(false);
+  const { sentinelRef, isStuck } = useIsStuck();
   const bleed = BLEED[padding] ?? BLEED[6];
-
-  useEffect(() => {
-    const sentinel = sentinelRef.current;
-    const root = getScrollParent(sentinel);
-    if (!sentinel || !root) return;
-    const observer = new IntersectionObserver(
-      ([entry]) => setIsStuck(!entry.isIntersecting),
-      { root, threshold: 0 },
-    );
-    observer.observe(sentinel);
-    return () => observer.disconnect();
-  }, []);
 
   return (
     <>
