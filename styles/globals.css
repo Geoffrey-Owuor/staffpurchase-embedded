@@ -427,6 +427,33 @@ html {
   --ear-at: 0 0;
 }
 
+/* A stuck title bar / filter panel (StickyPageHeader, FilterPanel) painted
+   edge to edge across <main> without changing its size: a layer behind its
+   contents casts a page-coloured box-shadow far out to both sides, plus a
+   second one 1px lower that shows as the bottom line, level with the bar's
+   own bottom border. Shadows are ink overflow - they never add scrollable
+   overflow, so no horizontal scrollbar however late anything updates - and
+   <main> cuts them off at its inner edges (scrollbar excluded). The clip-path
+   only trims their height, on the layer, so menus opening out of the bar
+   aren't clipped. The element must be positioned (sticky is). */
+.sticky-bleed::before {
+  --bleed-bg: var(--color-white);
+  --bleed-line: var(--color-gray-200);
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  box-shadow:
+    0 0 0 100vmax var(--bleed-bg),
+    0 1px 0 100vmax var(--bleed-line);
+  clip-path: inset(-1px -100vmax -1px);
+}
+[data-theme="dark"] .sticky-bleed::before {
+  --bleed-bg: var(--color-gray-950);
+  --bleed-line: var(--color-gray-800);
+}
+
 .custom-blur {
   -webkit-backdrop-filter: blur(8px);
   backdrop-filter: blur(8px);

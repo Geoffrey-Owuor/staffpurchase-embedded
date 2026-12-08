@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { Filter, FilterX, ChevronDown, X, Check } from "lucide-react";
 import Select from "../Reusables/Select";
-import { useStickyBleed } from "@/hooks/useStickyBleed";
+import { useIsStuck } from "@/hooks/useIsStuck";
 import DatePicker from "../Reusables/DatePicker";
 
 const inputClass =
@@ -71,7 +71,7 @@ export default function FilterPanel({
 }) {
   const [isSelectorOpen, setIsSelectorOpen] = useState(false);
   const selectorRef = useRef(null);
-  const { sentinelRef, isStuck, bleed } = useStickyBleed();
+  const { sentinelRef, isStuck } = useIsStuck();
 
   useEffect(() => {
     const handleClickOutside = (event) => {
@@ -116,29 +116,18 @@ export default function FilterPanel({
   const activeFieldHasValue =
     activeField && fieldHasValue(activeField, staged, committed);
 
-  // When stuck it becomes a flat toolbar whose bottom border runs from
-  // <main>'s left border to its scrollbar at every width: negative margins of
-  // the measured bleed stretch it, padding grown by the same amount (on top
-  // of px-3) keeps the controls aligned with the table, and the side/top
+  // When stuck it becomes a flat toolbar whose background and bottom line run
+  // from <main>'s left border to its scrollbar at every width (`.sticky-bleed`:
+  // shadows, so its size never changes and nothing is measured). The side/top
   // borders turn transparent rather than being removed so nothing shifts.
   return (
     <>
       <div ref={sentinelRef} aria-hidden="true" className="h-0" />
       <div
-        style={
+        className={`sticky top-0 z-20 mb-3 border border-gray-200 bg-white px-3 py-3 transition-[border-radius] duration-200 dark:border-gray-800 dark:bg-gray-950 ${
           isStuck
-            ? {
-                marginLeft: -bleed.left,
-                marginRight: -bleed.right,
-                paddingLeft: 12 + bleed.left,
-                paddingRight: 12 + bleed.right,
-              }
-            : undefined
-        }
-        className={`sticky top-0 z-20 mb-3 border border-gray-200 bg-white py-3 transition-[border-radius,margin,padding] duration-200 dark:border-gray-800 dark:bg-gray-950 ${
-          isStuck
-            ? "rounded-none border-x-transparent border-t-transparent dark:border-x-transparent dark:border-t-transparent"
-            : "rounded-2xl px-3 shadow-sm"
+            ? "sticky-bleed rounded-none border-x-transparent border-t-transparent dark:border-x-transparent dark:border-t-transparent"
+            : "rounded-2xl shadow-sm"
         }`}
       >
         <div className="flex flex-wrap items-center gap-2">
